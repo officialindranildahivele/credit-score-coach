@@ -1,0 +1,64 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { rateLimit } = require('express-rate-limit');
+const pool = require('../db');
+
+const router = express.Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10,                // 10 tries per IP address
+  message: { error: 'Too many attempts. Try again in 15 minutes.' },
+});
+
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+router.post('/register', async (req, res) => {
+  const { name, email, password } = req.body || {};
+  if (typeof name !== 'string' || !name.trim() || name.length > 100) {
+    return res.status(400).json({ error: 'Name is required' });
+  }
+  if (typeof email !== 'string' || !isEmail(email.trim())) {
+    return res.status(400).json({ error: 'Enter a valid email' });
+  }
+  if (typeof password !== 'string' || password.length < 8) {
+    return res.status(400).json({ error: 'Password needs at least 8 characters' });
+  }
+
+  const hash = await bcrypt.hash(password, 10);
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO users (name, email, password_hash)
+       VALUES ($1, $2, $3) RETURNING id, name, email`,
+      [name.trim(), email.trim().toLowerCase(), hash]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    if (err.code === '23505') { // PostgreSQL: unique value already exists
+      return res.status(400).json({ error: 'Email already registered' });
+    }
+    throw err;
+  }
+});
+
+router.post('/login', loginLimiter, async (req, res) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Email and password are required' });
+  }
+
+  const { rows } = await pool.query(
+    'SELECT id, password_hash FROM users WHERE email = $1',
+    [email.trim().toLowerCase()]
+  );
+  const user = rows[0];
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    return res.status(401).json({ error: 'Wrong email or password' });
+  }
+
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+  res.json({ token });
+});
+
+module.exports = router;
