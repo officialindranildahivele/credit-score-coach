@@ -18,6 +18,7 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: node --check index.js
+      - run: npm test
 
   client:
     runs-on: ubuntu-latest

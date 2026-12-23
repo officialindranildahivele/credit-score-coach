@@ -35,11 +35,13 @@ PUT /home-loan
 ## Report 🔒
 GET /report
   200 → { "factors": [
-            { "name": "Payment history", "rating": "needs_work", "reason": "1 late payment in the last 12 months" },
-            { "name": "Credit usage", "rating": "needs_work", "reason": "You use 80% of your card limit" },
-            { "name": "Length of history", "rating": "good", "reason": "Oldest account is 6 years old" },
-            { "name": "Recent applications", "rating": "okay", "reason": "2 applications in 6 months" },
-            { "name": "Credit mix", "rating": "good", "reason": "You have a home loan and a card" } ] }
+            { "name": "Payment history", "rating": "needs_work", "reason": "1 late payment in the last 12 months. ..." },
+            { "name": "Credit usage", "rating": "needs_work", "reason": "You use 80% of your card limit. ..." },
+            { "name": "Length of history", "rating": "good", "reason": "Your oldest account is 6 years old." },
+            { "name": "Recent applications", "rating": "okay", "reason": "2 loan or card applications in the last 6 months. ..." },
+            { "name": "Credit mix", "rating": "good", "reason": "You have 2 types of credit." } ] }
+  rating is one of: good, okay, needs_work, not_rated (not enough information)
+  404 → the user has not filled in a credit profile yet
 
 ## Actions 🔒
 GET /actions

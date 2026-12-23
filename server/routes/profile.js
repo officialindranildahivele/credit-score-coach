@@ -1,30 +1,18 @@
 const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const { COLUMNS, getProfile } = require('../lib/getProfile');
 
 const router = express.Router();
 router.use(auth); // every route below needs a login
-
-const COLUMNS = `
-  card_limit::float8   AS "cardLimit",
-  card_balance::float8 AS "cardBalance",
-  late_payments_12m    AS "latePayments12m",
-  applications_6m      AS "applications6m",
-  oldest_account_years AS "oldestAccountYears",
-  has_credit_card      AS "hasCreditCard",
-  has_home_loan        AS "hasHomeLoan",
-  has_other_loan       AS "hasOtherLoan"`;
 
 const isAmount = (v) => v == null || (Number.isFinite(v) && v >= 0 && v < 1e10);
 const isCount = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
 
 router.get('/', async (req, res) => {
-  const { rows } = await pool.query(
-    `SELECT ${COLUMNS} FROM credit_profiles WHERE user_id = $1`,
-    [req.userId]
-  );
-  if (!rows[0]) return res.status(404).json({ error: 'No profile yet' });
-  res.json(rows[0]);
+  const profile = await getProfile(req.userId);
+  if (!profile) return res.status(404).json({ error: 'No profile yet' });
+  res.json(profile);
 });
 
 router.put('/', async (req, res) => {
