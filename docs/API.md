@@ -28,9 +28,14 @@ PUT /profile
   400 → invalid values (for example, negative numbers)
 
 ## Home loan 🔒
+GET /home-loan
+  200 → { "outstanding": 4000000, "annualRate": 9, "yearsLeft": 15 }
+  404 → no home loan saved yet
+
 PUT /home-loan
-  body: { "outstanding": 4000000, "annualRate": 9.0, "yearsLeft": 15 }
+  body: { "outstanding": 4000000, "annualRate": 9, "yearsLeft": 15 }
   200 → saved home loan
+  400 → amount not above 0, rate not between 1 and 30, or years not between 1 and 40
 
 ## Report 🔒
 GET /report
@@ -45,17 +50,26 @@ GET /report
 
 ## Actions 🔒
 GET /actions
-  200 → [ { "id": 1, "title": "Set up autopay on all EMIs and cards", "impact": "high", "status": "todo" } ]
+  200 → [ { "code": "SET_AUTOPAY", "title": "Set up autopay for every EMI and card bill",
+            "detail": "...", "impact": "high", "effort": "easy", "status": "todo" } ]
+  Worked out from the profile each time, ranked by impact, then by effort.
+  404 → the user has not filled in a credit profile yet
 
-PATCH /actions/:id
-  body: { "status": "done" }
+PATCH /actions/:code
+  body: { "status": "done" }   (or "todo" to undo)
   200 → updated action
-  404 → action not found, or it belongs to another user
+  400 → status is not "todo" or "done"
+  404 → that action is not in this user's plan
 
 ## Savings 🔒
 GET /savings
-  200 → { "currentRate": 9.0, "betterRate": 8.5, "currentEmi": 40571,
-          "betterEmi": 39390, "totalSaving": 212580, "isEstimate": true }
+  200 → { "isEstimate": true,
+          "assumes": ["The same number of years left", "No switching or processing fees"],
+          "currentRate": 9, "currentEmi": 40571,
+          "scenarios": [
+            { "newRate": 8.75, "newEmi": 39978, "monthlySaving": 593, "totalSaving": 106689 },
+            { "newRate": 8.5, "newEmi": 39390, "monthlySaving": 1181, "totalSaving": 212595 } ] }
+  404 → no home loan saved yet
 
 ## Score check-ins 🔒
 GET /checkins   200 → [ { "score": 712, "checkedOn": "2026-12-01" } ]

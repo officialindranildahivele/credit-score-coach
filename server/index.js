@@ -19,6 +19,9 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/report', require('./routes/report'));
+app.use('/api/actions', require('./routes/actions'));
+app.use('/api/home-loan', require('./routes/homeLoan'));
+app.use('/api/savings', require('./routes/savings'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
