@@ -32,7 +32,7 @@ function estimateSavings({ outstanding, annualRate, yearsLeft }) {
 
   return {
     isEstimate: true,
-    assumes: ['The same number of years left', 'No switching or processing fees'],
+    assumes: ['The same number of years left', 'The rate does not change again', 'No switching or processing fees'],
     currentRate: annualRate,
     currentEmi: Math.round(currentEmi),
     scenarios,

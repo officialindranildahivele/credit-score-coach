@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from '../api';
 
 const EMPTY = {
@@ -10,9 +11,10 @@ const EMPTY = {
 // Inputs hold text. The API wants numbers, or null when the user skipped a question.
 const toNumber = (text) => (text === '' ? null : Number(text));
 
-export default function Profile({ onExpired }) {
+export default function Profile() {
+  const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY);
-  const [status, setStatus] = useState('loading'); // loading | ready | saving | saved | failed
+  const [status, setStatus] = useState('loading'); // loading | ready | saving | failed
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -33,19 +35,16 @@ export default function Profile({ onExpired }) {
       })
       .catch((err) => {
         if (ignore) return;
-        if (err.status === 401) return onExpired();
         if (err.status === 404) return setStatus('ready'); // new user, no profile yet
         setError(err.message);
         setStatus('failed');
       });
     return () => { ignore = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function change(e) {
     const { name, type, checked, value } = e.target;
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
-    setStatus('ready');
   }
 
   async function submit(e) {
@@ -64,9 +63,8 @@ export default function Profile({ onExpired }) {
           oldestAccountYears: toNumber(form.oldestAccountYears),
         },
       });
-      setStatus('saved');
+      navigate('/report');
     } catch (err) {
-      if (err.status === 401) return onExpired();
       setError(err.message);
       setStatus('ready');
     }
@@ -115,8 +113,7 @@ export default function Profile({ onExpired }) {
       </label>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {status === 'saved' && <p className="success" role="status">Profile saved</p>}
-      <button disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : 'Save profile'}</button>
+      <button disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : 'Save and see my report'}</button>
     </form>
   );
 }

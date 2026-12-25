@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { api } from '../api';
 
 export default function Auth({ onLogin }) {
-  const [isNew, setIsNew] = useState(true);
+  const expired = window.location.search === '?expired'; // api.js sends people here
+  const [isNew, setIsNew] = useState(!expired);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export default function Auth({ onLogin }) {
         method: 'POST',
         body: { email: form.email, password: form.password },
       });
-      onLogin(token);
+      onLogin(token, isNew);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -38,6 +39,7 @@ export default function Auth({ onLogin }) {
 
       <form onSubmit={submit}>
         <h2>{isNew ? 'Create your account' : 'Log in'}</h2>
+        {expired && !isNew && <p>You were logged out to keep your data safe. Log in to carry on.</p>}
         {isNew && (
           <label>
             Name

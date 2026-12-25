@@ -17,6 +17,12 @@ export async function api(path, { method = 'GET', body } = {}) {
     throw new Error('Cannot reach the server. Is the API running?');
   }
 
+  // The login is too old or not valid. Go back to the login screen from anywhere.
+  if (res.status === 401 && token) {
+    localStorage.removeItem('token');
+    window.location.assign('/?expired');
+  }
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || 'Something went wrong');
