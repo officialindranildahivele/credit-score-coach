@@ -9,11 +9,21 @@ export default function Report() {
   const { data, error } = useApi('/report');
   if (!data) return <Waiting error={error} />;
 
-  const { factors } = data;
+  const { factors, reminders } = data;
   const count = factors.filter((f) => f.rating === 'needs_work').length;
 
   return (
     <>
+      {reminders.length > 0 && (
+        <ul className="reminders" aria-label="Reminders">
+          {reminders.map((r) => (
+            <li key={r.type}>
+              {r.text} {r.type === 'checkin' && <Link to="/progress">Add it now</Link>}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <h1>
         {count === 0
           ? 'Nothing needs urgent work'

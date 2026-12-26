@@ -89,3 +89,6 @@ nav a:focus-visible { outline-offset: -4px; }
 progress { width: 100%; height: 14px; accent-color: var(--green); }
 .scores { list-style: none; padding: 0; }
 .scores li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.reminders { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+.reminders li { background: var(--amber-soft); border-radius: 8px; padding: 10px 16px; }
+.reminders a:not(.button) { padding: 0; }

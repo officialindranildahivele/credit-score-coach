@@ -4,7 +4,7 @@ import { api } from '../api';
 
 const EMPTY = {
   hasCreditCard: false, hasHomeLoan: false, hasOtherLoan: false,
-  cardLimit: '', cardBalance: '',
+  cardLimit: '', cardBalance: '', billDueDay: '',
   latePayments12m: '0', applications6m: '0', oldestAccountYears: '',
 };
 
@@ -27,6 +27,7 @@ export default function Profile() {
           ...p,
           cardLimit: text(p.cardLimit),
           cardBalance: text(p.cardBalance),
+          billDueDay: text(p.billDueDay),
           latePayments12m: text(p.latePayments12m),
           applications6m: text(p.applications6m),
           oldestAccountYears: text(p.oldestAccountYears),
@@ -58,6 +59,7 @@ export default function Profile() {
           ...form,
           cardLimit: form.hasCreditCard ? toNumber(form.cardLimit) : null,
           cardBalance: form.hasCreditCard ? toNumber(form.cardBalance) : null,
+          billDueDay: form.hasCreditCard ? toNumber(form.billDueDay) : null,
           latePayments12m: Number(form.latePayments12m),
           applications6m: Number(form.applications6m),
           oldestAccountYears: toNumber(form.oldestAccountYears),
@@ -94,6 +96,11 @@ export default function Profile() {
           <label>
             Amount you owe on them today (₹)
             <input name="cardBalance" type="number" min="0" inputMode="numeric" value={form.cardBalance} onChange={change} />
+          </label>
+          <label>
+            Day of the month your main card bill is due
+            <input name="billDueDay" type="number" min="1" max="31" inputMode="numeric" value={form.billDueDay} onChange={change} />
+            <small>For example, 18. We will remind you here 5 days before.</small>
           </label>
         </>
       )}

@@ -18,14 +18,14 @@ POST /auth/login
 ## Credit profile 🔒
 GET /profile
   200 → { "cardLimit": 200000, "cardBalance": 160000, "latePayments12m": 1,
-          "applications6m": 2, "oldestAccountYears": 6,
+          "applications6m": 2, "oldestAccountYears": 6, "billDueDay": 18,
           "hasCreditCard": true, "hasHomeLoan": true, "hasOtherLoan": false }
   404 → no profile yet
 
 PUT /profile
   body: same fields as above
   200 → saved profile
-  400 → invalid values (for example, negative numbers)
+  400 → invalid values (for example, negative numbers, or a bill date that is not from 1 to 31)
 
 ## Home loan 🔒
 GET /home-loan
@@ -44,7 +44,9 @@ GET /report
             { "name": "Credit usage", "rating": "needs_work", "reason": "You use 80% of your card limit. ..." },
             { "name": "Length of history", "rating": "good", "reason": "Your oldest account is 6 years old." },
             { "name": "Recent applications", "rating": "okay", "reason": "2 loan or card applications in the last 6 months. ..." },
-            { "name": "Credit mix", "rating": "good", "reason": "You have 2 types of credit." } ] }
+            { "name": "Credit mix", "rating": "good", "reason": "You have 2 types of credit." } ],
+          "reminders": [ { "type": "bill", "text": "Your card bill is due in 3 days. ..." },
+                         { "type": "checkin", "text": "You have not added this month’s score yet." } ] }
   rating is one of: good, okay, needs_work, not_rated (not enough information)
   404 → the user has not filled in a credit profile yet
 
@@ -89,6 +91,13 @@ POST /checkins  body: { "score": 712 }
   One a month: sending it again in the same month replaces it. The server sets the date.
   201 → saved
   400 → score is not a whole number from 300 to 900
+
+## Events 🔒
+POST /events   body: { "name": "expert_clicked" }
+  202 → counted
+  400 → any other name
+  The server records the rest itself: signed_up, profile_saved, report_viewed, step_done, estimate_viewed, score_added.
+  An event is only who, what and when. It never holds amounts, scores or emails.
 
 ## Health
 GET /health     200 → { "ok": true, "db": "connected" }

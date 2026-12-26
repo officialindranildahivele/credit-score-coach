@@ -104,9 +104,16 @@ function Estimate({ estimate }) {
 // A demo of the handover. It shows what would be shared before anything is sent.
 function Expert({ form }) {
   const [open, setOpen] = useState(false);
+
+  function toggle() {
+    // Count the click. If counting fails, the user should never notice.
+    if (!open) api('/events', { method: 'POST', body: { name: 'expert_clicked' } }).catch(() => {});
+    setOpen(!open);
+  }
+
   return (
     <>
-      <button className="wide" aria-expanded={open} onClick={() => setOpen(!open)}>Talk to an expert</button>
+      <button className="wide" aria-expanded={open} onClick={toggle}>Talk to an expert</button>
       {open && (
         <section className="card">
           <h2>What the expert would see</h2>
