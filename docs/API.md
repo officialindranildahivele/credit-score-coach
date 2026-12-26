@@ -64,18 +64,31 @@ PATCH /actions/:code
 ## Savings 🔒
 GET /savings
   200 → { "isEstimate": true,
-          "assumes": ["The same number of years left", "No switching or processing fees"],
+          "assumes": ["The same number of years left", "The rate does not change again", "No switching or processing fees"],
           "currentRate": 9, "currentEmi": 40571,
           "scenarios": [
             { "newRate": 8.75, "newEmi": 39978, "monthlySaving": 593, "totalSaving": 106689 },
             { "newRate": 8.5, "newEmi": 39390, "monthlySaving": 1181, "totalSaving": 212595 } ] }
   404 → no home loan saved yet
 
+## Progress 🔒
+GET /progress
+  200 → { "plan": [ ... same as GET /actions ... ],
+          "finished": [ { "code": "SET_AUTOPAY", "title": "Set up autopay for every EMI and card bill",
+                          "completedOn": "2026-12-26" } ],
+          "checkins": [ { "score": 712, "checkedOn": "2026-10-05", "isThisMonth": false } ],
+          "scoreChange": 18,
+          "checkinDue": true }
+  finished keeps every finished step, even after it leaves the plan.
+  scoreChange is null until there are 2 check-ins.
+  404 → the user has not filled in a credit profile yet
+
 ## Score check-ins 🔒
-GET /checkins   200 → [ { "score": 712, "checkedOn": "2026-12-01" } ]
-POST /checkins  body: { "score": 712, "checkedOn": "2026-12-01" }
-  201 → created
-  400 → score not between 300 and 900
+GET /checkins   200 → same list as "checkins" above, oldest first
+POST /checkins  body: { "score": 712 }
+  One a month: sending it again in the same month replaces it. The server sets the date.
+  201 → saved
+  400 → score is not a whole number from 300 to 900
 
 ## Health
 GET /health     200 → { "ok": true, "db": "connected" }

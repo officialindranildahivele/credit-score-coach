@@ -87,3 +87,5 @@ nav a:focus-visible { outline-offset: -4px; }
 .scenarios p { margin: 0; }
 .scenarios strong { font-size: 1.35rem; line-height: 1.4; }
 progress { width: 100%; height: 14px; accent-color: var(--green); }
+.scores { list-style: none; padding: 0; }
+.scores li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
