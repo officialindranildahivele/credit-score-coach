@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const { getPlan } = require('../lib/getPlan');
+const { track } = require('../lib/track');
 
 const router = express.Router();
 router.use(auth);
@@ -35,6 +36,7 @@ router.patch('/:code', async (req, res) => {
        completed_at = EXCLUDED.completed_at`,
     [req.userId, action.code, action.title, action.impact, status, completedAt]
   );
+  if (status === 'done') track(req.userId, 'step_done');
   res.json({ ...action, status });
 });
 

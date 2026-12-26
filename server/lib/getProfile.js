@@ -7,6 +7,7 @@ const COLUMNS = `
   late_payments_12m    AS "latePayments12m",
   applications_6m      AS "applications6m",
   oldest_account_years AS "oldestAccountYears",
+  bill_due_day         AS "billDueDay",
   has_credit_card      AS "hasCreditCard",
   has_home_loan        AS "hasHomeLoan",
   has_other_loan       AS "hasOtherLoan"`;

@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const { getCheckins } = require('../lib/getProgress');
+const { track } = require('../lib/track');
 
 const router = express.Router();
 router.use(auth);
@@ -29,6 +30,7 @@ router.post('/', async (req, res) => {
       [req.userId, score]
     );
   }
+  track(req.userId, 'score_added'); // that a score was added, never the score itself
   res.status(201).json({ score });
 });
 

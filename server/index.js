@@ -24,6 +24,7 @@ app.use('/api/home-loan', require('./routes/homeLoan'));
 app.use('/api/savings', require('./routes/savings'));
 app.use('/api/progress', require('./routes/progress'));
 app.use('/api/checkins', require('./routes/checkins'));
+app.use('/api/events', require('./routes/events'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 

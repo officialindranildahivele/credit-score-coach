@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
 const pool = require('../db');
+const { track } = require('../lib/track');
 
 const router = express.Router();
 
@@ -33,6 +34,7 @@ router.post('/register', async (req, res) => {
        VALUES ($1, $2, $3) RETURNING id, name, email`,
       [name.trim(), email.trim().toLowerCase(), hash]
     );
+    track(rows[0].id, 'signed_up');
     res.status(201).json(rows[0]);
   } catch (err) {
     if (err.code === '23505') { // PostgreSQL: unique value already exists
