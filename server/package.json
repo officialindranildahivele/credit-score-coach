@@ -6,7 +6,9 @@
   "scripts": {
     "test": "jest",
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "seed": "node scripts/seed-demo.js",
+    "insights": "node scripts/insights.js"
   },
   "keywords": [],
   "author": "",
