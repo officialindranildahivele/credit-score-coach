@@ -12,9 +12,9 @@ function countWeakFactors(reports) {
       if (factor.rating === 'needs_work') {
         counts[factor.name] = (counts[factor.name] || 0) + 1;
       }
-    }       // closes the inner loop
-  }         // closes the outer loop (missing)
-  return counts;   // missing
-}           // closes the function
+    }
+  }
+  return counts;
+}
 
 module.exports = { countWeakFactors };
