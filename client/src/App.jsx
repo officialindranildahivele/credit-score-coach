@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
 import Auth from './pages/Auth';
 import Plan from './pages/Plan';
+import Privacy from './pages/Privacy';
 import Profile from './pages/Profile';
 import Progress from './pages/Progress';
 import Report from './pages/Report';
@@ -29,13 +30,14 @@ export default function App() {
   return (
     <div className="page">
       <header>
-        <strong>Credit Score Coach</strong>
+        <Link className="brand" to="/">Credit Score Coach</Link>
         {loggedIn && <button className="link" onClick={logout}>Log out</button>}
       </header>
 
       <main>
         <Routes>
           <Route path="/" element={loggedIn ? <Navigate to={firstScreen} replace /> : <Auth onLogin={login} />} />
+          <Route path="/privacy" element={<Privacy loggedIn={loggedIn} onDeleted={logout} />} />
 
           {/* Protected: every screen in this group needs a login */}
           <Route element={loggedIn ? <Outlet /> : <Navigate to="/" replace />}>
@@ -49,6 +51,8 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      {pathname !== '/privacy' && <footer><Link to="/privacy">Your data and privacy</Link></footer>}
 
       {loggedIn && (
         <nav aria-label="Main">

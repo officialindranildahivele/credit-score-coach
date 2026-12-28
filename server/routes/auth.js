@@ -3,19 +3,32 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
 const pool = require('../db');
+const { checkPassword } = require('../lib/password');
 const { track } = require('../lib/track');
 
 const router = express.Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 10,                // 10 tries per IP address
+  limit: 10,                // 10 wrong tries per IP address
+  skipSuccessfulRequests: true,
   message: { error: 'Too many attempts. Try again in 15 minutes.' },
 });
 
+// Stops a script from creating thousands of accounts.
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 20,
+  message: { error: 'Too many new accounts from here. Try again in an hour.' },
+});
+
+// Compared against when the email does not exist, so both cases take the same time
+// and nobody can find out which emails have an account.
+const NO_USER_HASH = bcrypt.hashSync('no such user', 10);
+
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   const { name, email, password } = req.body || {};
   if (typeof name !== 'string' || !name.trim() || name.length > 100) {
     return res.status(400).json({ error: 'Name is required' });
@@ -23,9 +36,8 @@ router.post('/register', async (req, res) => {
   if (typeof email !== 'string' || !isEmail(email.trim())) {
     return res.status(400).json({ error: 'Enter a valid email' });
   }
-  if (typeof password !== 'string' || password.length < 8) {
-    return res.status(400).json({ error: 'Password needs at least 8 characters' });
-  }
+  const problem = checkPassword(password);
+  if (problem) return res.status(400).json({ error: problem });
 
   const hash = await bcrypt.hash(password, 10);
   try {
@@ -55,7 +67,8 @@ router.post('/login', loginLimiter, async (req, res) => {
     [email.trim().toLowerCase()]
   );
   const user = rows[0];
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+  const correct = await bcrypt.compare(password, user ? user.password_hash : NO_USER_HASH);
+  if (!user || !correct) {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
 

@@ -8,7 +8,7 @@ Errors: `{ "error": "message" }` with 400 (bad input), 401 (not logged in), 404 
 POST /auth/register
   body: { "name": "Priya", "email": "priya@example.com", "password": "secret123" }
   201 → { "id": 1, "name": "Priya", "email": "priya@example.com" }
-  400 → missing fields, invalid email, password under 8 characters, email already used
+  400 → missing fields, invalid email, email already used, or a password that is too short, too long or too common
 
 POST /auth/login
   body: { "email": "priya@example.com", "password": "secret123" }
@@ -98,6 +98,15 @@ POST /events   body: { "name": "expert_clicked" }
   400 → any other name
   The server records the rest itself: signed_up, profile_saved, report_viewed, step_done, estimate_viewed, score_added.
   An event is only who, what and when. It never holds amounts, scores or emails.
+
+## Account 🔒
+DELETE /me   body: { "password": "..." }
+  200 → the account and everything that belongs to it is deleted
+  403 → the password is not correct
+
+## Limits
+  10 wrong logins in 15 minutes, 20 new accounts an hour and 500 requests in 15 minutes, per IP address → 429
+  A request body over 10 KB → 413
 
 ## Health
 GET /health     200 → { "ok": true, "db": "connected" }
