@@ -90,4 +90,4 @@ const RULES = [ratePayments, rateUsage, rateHistory, rateApplications, rateMix];
 
 const buildReport = (profile) => RULES.map((rule) => rule(profile));
 
-module.exports = { buildReport };
+module.exports = { buildReport, USAGE_GOOD };

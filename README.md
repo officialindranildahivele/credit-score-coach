@@ -3,7 +3,7 @@
 A web app for people with a home loan. It shows what is pulling their credit score down,
 what to fix first, and what a lower rate could save them.
 
-**Live app:** coming soon. Press "Try the demo" to look around without signing up.
+**Live app:** [credit-score-coach.onrender.com](https://credit-score-coach.onrender.com). Press "Try the demo" to look around without signing up.
 
 ## What it does
 

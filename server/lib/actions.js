@@ -1,9 +1,8 @@
-const { buildReport } = require('./report');
+const { buildReport, USAGE_GOOD } = require('./report');
 
 const IMPACT = { high: 0, medium: 1, low: 2 };
 const EFFORT = { easy: 0, medium: 1, hard: 2 };
-const TARGET_USAGE = 0.3; // the same 30% line the report uses
-
+const TARGET_USAGE = USAGE_GOOD / 100; // the report and the plan share one number
 const rupees = (n) => `₹${Math.ceil(n).toLocaleString('en-IN')}`;
 
 // Turns a profile into a ranked to-do list. Pure, like the report.
@@ -28,7 +27,7 @@ function buildActions(profile) {
     actions.push({
       code: 'PAY_DOWN_CARDS',
       title: `Pay ${rupees(amount)} off your credit cards`,
-      detail: 'That brings you down to 30% of your limit. If it is too much at once, start with part of it.',
+      detail: `That brings you down to ${USAGE_GOOD}% of your limit. If it is too much at once, start with part of it.`,
       impact: usage === 'needs_work' ? 'high' : 'medium',
       effort: 'hard',
     });
