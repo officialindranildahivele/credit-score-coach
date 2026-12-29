@@ -1,4 +1,5 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+// Live, the API has the same address as the pages. On a laptop, it runs on port 4000.
+const BASE = import.meta.env.PROD ? '/api' : 'http://localhost:4000/api';
 
 // Every request to the backend goes through this one function.
 export async function api(path, { method = 'GET', body } = {}) {
@@ -14,12 +15,13 @@ export async function api(path, { method = 'GET', body } = {}) {
       body: body && JSON.stringify(body),
     });
   } catch {
-    throw new Error('Cannot reach the server. Is the API running?');
+    throw new Error('Cannot reach the server. Check your internet and try again.');
   }
 
   // The login is too old or not valid. Go back to the login screen from anywhere.
   if (res.status === 401 && token) {
     localStorage.removeItem('token');
+    localStorage.removeItem('demo');
     window.location.assign('/?expired');
   }
 

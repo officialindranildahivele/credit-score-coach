@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
 const pool = require('../db');
+const { createDemoAccount } = require('../lib/demo');
 const { checkPassword } = require('../lib/password');
 const { track } = require('../lib/track');
 
@@ -22,10 +23,18 @@ const registerLimiter = rateLimit({
   message: { error: 'Too many new accounts from here. Try again in an hour.' },
 });
 
+// Every demo makes a new account too.
+const demoLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  message: { error: 'Too many demos from here. Try again in an hour.' },
+});
+
 // Compared against when the email does not exist, so both cases take the same time
 // and nobody can find out which emails have an account.
 const NO_USER_HASH = bcrypt.hashSync('no such user', 10);
 
+const newToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1d' });
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 router.post('/register', registerLimiter, async (req, res) => {
@@ -72,8 +81,14 @@ router.post('/login', loginLimiter, async (req, res) => {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
 
-  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-  res.json({ token });
+  res.json({ token: newToken(user.id) });
+});
+
+// "Try the demo": a made-up account, ready to look around. No name, email or password needed.
+router.post('/demo', demoLimiter, async (req, res) => {
+  const userId = await createDemoAccount();
+  track(userId, 'demo_started');
+  res.status(201).json({ token: newToken(userId) });
 });
 
 module.exports = router;

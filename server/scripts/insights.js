@@ -1,14 +1,24 @@
 // Answers three product questions from the database.
 //   npm run insights              real people only
-//   npm run insights -- --demo    the made-up demo people only
+//   npm run insights -- --demo    the 40 made-up demo people only
+//   npm run insights -- --visitors   people who pressed "Try the demo" on the live app
 require('dotenv').config();
 const pool = require('../db');
 const { COLUMNS } = require('../lib/getProfile');
 const { countWeakFactors } = require('../lib/insights');
 const { buildReport } = require('../lib/report');
 
-// Real and made-up people are never counted together.
-const demo = process.argv.includes('--demo');
+// Real people, made-up people and visitors are never counted together.
+const group = ['demo', 'visitors'].find((name) => process.argv.includes(`--${name}`)) || 'real';
+const TITLES = {
+  real: 'Real people (demo accounts left out)',
+  demo: 'MADE-UP DEMO PEOPLE, not real users',
+  visitors: 'Visitors who pressed "Try the demo". They all start with the same made-up details.',
+};
+const GROUP = `
+  CASE WHEN u.email LIKE '%@demo.example' THEN 'demo'
+       WHEN u.email LIKE '%@visitor.example' THEN 'visitors'
+       ELSE 'real' END`;
 
 // LAG gives the number of people in the step before, so we can see where they stop.
 const FUNNEL = `
@@ -16,8 +26,8 @@ const FUNNEL = `
     SELECT e.name, COUNT(DISTINCT e.user_id) AS people
     FROM events e
     JOIN users u ON u.id = e.user_id
-    WHERE (u.email LIKE '%@demo.example') = $1
-      AND e.name IN ('signed_up', 'profile_saved', 'report_viewed', 'step_done', 'expert_clicked')
+    WHERE ${GROUP} = $1
+      AND e.name IN ('demo_started', 'signed_up', 'profile_saved', 'report_viewed', 'step_done', 'expert_clicked')
     GROUP BY e.name
   )
   SELECT name AS step,
@@ -32,7 +42,7 @@ const NORTH_STAR = `
          COUNT(DISTINCT e.user_id)::int AS people
   FROM events e
   JOIN users u ON u.id = e.user_id
-  WHERE (u.email LIKE '%@demo.example') = $1
+  WHERE ${GROUP} = $1
     AND e.name = 'step_done'
   GROUP BY month
   ORDER BY month`;
@@ -41,11 +51,11 @@ const PROFILES = `
   SELECT ${COLUMNS}
   FROM credit_profiles p
   JOIN users u ON u.id = p.user_id
-  WHERE (u.email LIKE '%@demo.example') = $1`;
+  WHERE ${GROUP} = $1`;
 
 async function main() {
   const [funnel, northStar, profiles] = await Promise.all(
-    [FUNNEL, NORTH_STAR, PROFILES].map((sql) => pool.query(sql, [demo]))
+    [FUNNEL, NORTH_STAR, PROFILES].map((sql) => pool.query(sql, [group]))
   );
 
   // The rating rules live in one place, so the app and the insights can never disagree.
@@ -54,11 +64,12 @@ async function main() {
     .map(([factor, people]) => ({ factor, people }))
     .sort((a, b) => b.people - a.people);
 
-  console.log(demo ? 'MADE-UP DEMO PEOPLE, not real users' : 'Real people (demo accounts left out)');
+  console.log(TITLES[group]);
   console.log('\n1. Where do people stop?');
   console.table(funnel.rows);
   console.log('\n2. How many people finish at least one step each month? (North Star)');
   console.table(northStar.rows);
+  if (group === 'visitors') return; // they all start with the same profile, so there is nothing to compare
   console.log(`\n3. What needs work most often? (${profiles.rows.length} people with a profile)`);
   console.table(weakFactors);
 }

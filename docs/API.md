@@ -1,6 +1,6 @@
 # Credit Score Coach – API contract
 
-Base URL: http://localhost:4000/api
+Base URL: http://localhost:4000/api on a laptop, or /api on the live address
 Auth: send `Authorization: Bearer <token>` on every route marked 🔒.
 Errors: `{ "error": "message" }` with 400 (bad input), 401 (not logged in), 404 (not found), 500 (server error).
 
@@ -14,6 +14,9 @@ POST /auth/login
   body: { "email": "priya@example.com", "password": "secret123" }
   200 → { "token": "<JWT>" }
   401 → wrong email or password
+
+POST /auth/demo   (no body, no login)
+  201 → { "token": "<JWT>" } for a new made-up account, already filled in. Each visitor gets their own copy.
 
 ## Credit profile 🔒
 GET /profile
@@ -105,8 +108,9 @@ DELETE /me   body: { "password": "..." }
   403 → the password is not correct
 
 ## Limits
-  10 wrong logins in 15 minutes, 20 new accounts an hour and 500 requests in 15 minutes, per IP address → 429
+  10 wrong logins in 15 minutes, 20 new accounts an hour, 30 demos an hour and 500 requests in 15 minutes, per IP address → 429
   A request body over 10 KB → 413
 
 ## Health
-GET /health     200 → { "ok": true, "db": "connected" }
+GET /health     200 → { "ok": true, "db": "connected", "timeZone": "Asia/Kolkata" }
+                500 → the database cannot be reached

@@ -6,6 +6,7 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
 const { buildActions } = require('../lib/actions');
+const { addPriya } = require('../lib/demo');
 
 const PEOPLE = 40;
 // How many of the 40 get as far as each step.
@@ -17,11 +18,7 @@ const USAGE = [0.8, 0.2, 0.65, 0.4, 0.9, 0.3, 0.55, 0.1, 0.7, 0.45]; // share of
 const APPLICATIONS = [2, 0, 1, 4, 0, 1, 2, 0, 5, 1];
 const YEARS = [6, 1, 3, 8, 2, 0, 5, 4, 1, 10];
 
-// Person 0 is Priya, the account to log in with during a demo.
-const PRIYA = { late: 1, limit: 200000, balance: 160000, applications: 2, years: 6, homeLoan: true, otherLoan: false };
-
 function makeProfile(i) {
-  if (i === 0) return PRIYA;
   const limit = 50000 * (1 + (i % 6));
   return {
     late: LATE[i % 10],
@@ -51,6 +48,15 @@ async function addPerson(db, i, password) {
   );
   const id = rows[0].id;
   await event(id, 'signed_up', joined);
+
+  // Person 0 is Priya, the same made-up person that people get from "Try the demo".
+  if (i === 0) {
+    await addPriya(db, id);
+    for (const [name, daysAgo] of [['profile_saved', joined], ['report_viewed', joined], ['step_done', 60], ['expert_clicked', 1]]) {
+      await event(id, name, daysAgo);
+    }
+    return;
+  }
   if (order >= REACH.profile) return;
 
   const p = makeProfile(i);
@@ -72,8 +78,7 @@ async function addPerson(db, i, password) {
     cardLimit: p.limit, cardBalance: p.balance, latePayments12m: p.late, applications6m: p.applications,
     oldestAccountYears: p.years, hasCreditCard: true, hasHomeLoan: p.homeLoan, hasOtherLoan: p.otherLoan,
   });
-  const finished = i === 0 ? 1 : 1 + (i % 3);
-  for (const [n, action] of plan.slice(0, finished).entries()) {
+  for (const [n, action] of plan.slice(0, 1 + (i % 3)).entries()) {
     const daysAgo = Math.max(1, joined - 10 * (n + 1));
     await db.query(
       `INSERT INTO actions (user_id, code, title, impact, status, completed_at)
@@ -83,17 +88,6 @@ async function addPerson(db, i, password) {
     await event(id, 'step_done', daysAgo);
   }
   if (order < REACH.expert) await event(id, 'expert_clicked', 1);
-
-  if (i === 0) {
-    await db.query('INSERT INTO home_loans (user_id, outstanding, annual_rate, years_left) VALUES ($1, 4000000, 9, 15)', [id]);
-    // Two older scores. This month's is left empty, so you can add it live in the demo.
-    await db.query(
-      `INSERT INTO score_checkins (user_id, score, checked_on) VALUES
-         ($1, 700, date_trunc('month', CURRENT_DATE) - INTERVAL '2 months' + INTERVAL '4 days'),
-         ($1, 706, date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' + INTERVAL '4 days')`,
-      [id]
-    );
-  }
 }
 
 async function main() {

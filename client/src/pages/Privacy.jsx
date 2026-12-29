@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 
-export default function Privacy({ loggedIn, onDeleted }) {
+export default function Privacy({ loggedIn, isDemo, onDeleted }) {
   const [deleted, setDeleted] = useState(false);
 
   return (
@@ -26,7 +26,8 @@ export default function Privacy({ loggedIn, onDeleted }) {
       <h2>How long we keep it</h2>
       <p>Until you delete your account.</p>
 
-      {loggedIn && <DeleteAccount onDeleted={() => { setDeleted(true); onDeleted(); }} />}
+      {isDemo && <p className="card">This is a demo account with made-up details, so there is nothing of yours to delete.</p>}
+      {loggedIn && !isDemo && <DeleteAccount onDeleted={() => { setDeleted(true); onDeleted(); }} />}
       {deleted && <p className="card" role="status">Your account and all its data have been deleted.</p>}
     </>
   );

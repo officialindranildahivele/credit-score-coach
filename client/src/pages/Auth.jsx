@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 
-export default function Auth({ onLogin }) {
+export default function Auth({ onLogin, onDemo }) {
   const expired = window.location.search === '?expired'; // api.js sends people here
   const [isNew, setIsNew] = useState(!expired);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
@@ -27,6 +27,18 @@ export default function Auth({ onLogin }) {
     }
   }
 
+  async function tryDemo() {
+    setError('');
+    setBusy(true);
+    try {
+      const { token } = await api('/auth/demo', { method: 'POST' });
+      onDemo(token);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <h1>Find out what is pulling your credit score down</h1>
@@ -36,6 +48,11 @@ export default function Auth({ onLogin }) {
         <li>No PAN, account numbers or documents</li>
         <li>Using this app does not affect your score</li>
       </ul>
+
+      <div className="try">
+        <button className="secondary" onClick={tryDemo} disabled={busy}>Try the demo</button>
+        <small>Look around as Priya, a made-up person. No sign-up needed.</small>
+      </div>
 
       <form onSubmit={submit}>
         <h2>{isNew ? 'Create your account' : 'Log in'}</h2>
